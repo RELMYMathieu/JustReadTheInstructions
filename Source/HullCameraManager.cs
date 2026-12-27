@@ -13,7 +13,7 @@ namespace JustReadTheInstructions
 
         private readonly Dictionary<int, HullCameraRenderer> _renderers = new Dictionary<int, HullCameraRenderer>();
         private readonly Dictionary<int, HullCameraWindow> _windows = new Dictionary<int, HullCameraWindow>();
-        private readonly HashSet<int> _streamOnlyRenderers = new HashSet<int>();
+        private readonly HashSet<int> _streamedCameras = new HashSet<int>();
         private readonly HashSet<int> _stoppedByUser = new HashSet<int>();
         private int _nextWindowId = 2000;
 
@@ -211,7 +211,10 @@ namespace JustReadTheInstructions
             {
                 _windows.Remove(id);
                 _windowSchedules.Remove(id);
-                _streamOnlyRenderers.Add(id);
+                if (JRTIStreamServer.Instance?.IsStreamingOrRecording(id) ?? false)
+                    _streamedCameras.Add(id);
+                if (!_streamedCameras.Contains(id))
+                    CloseCamera(id);
             }
         }
 
@@ -297,7 +300,6 @@ namespace JustReadTheInstructions
                 {
                     var window = new HullCameraWindow(existingRenderer, _nextWindowId++);
                     _windows.Add(stableId, window);
-                    _streamOnlyRenderers.Remove(stableId);
                     Debug.Log($"[JRTI]: Opened window for existing stream '{existingRenderer.GetDisplayName()}'");
                 }
                 return;
@@ -330,7 +332,11 @@ namespace JustReadTheInstructions
             if (hullCamera == null) return;
 
             int stableId = HullCameraRenderer.GetStableId(hullCamera);
-            if (_renderers.ContainsKey(stableId)) return;
+            if (_renderers.ContainsKey(stableId))
+            {
+                _streamedCameras.Add(stableId);
+                return;
+            }
 
             uint maxOpenCameras = JRTISettings.MaxOpenCameras;
             if ((uint)_renderers.Count >= maxOpenCameras)
@@ -344,7 +350,7 @@ namespace JustReadTheInstructions
             {
                 var renderer = new HullCameraRenderer(hullCamera);
                 _renderers.Add(stableId, renderer);
-                _streamOnlyRenderers.Add(stableId);
+                _streamedCameras.Add(stableId);
                 Debug.Log($"[JRTI]: Streaming (no window) '{renderer.GetDisplayName()}'");
             }
             catch (System.Exception ex)
@@ -367,14 +373,14 @@ namespace JustReadTheInstructions
                 _windows.Remove(stableId);
             }
 
-            _streamOnlyRenderers.Remove(stableId);
+            _streamedCameras.Remove(stableId);
             _deferredRenders.Remove(stableId);
             _windowSchedules.Remove(stableId);
         }
 
         public void StopStream(int stableId)
         {
-            if (!_streamOnlyRenderers.Contains(stableId)) return;
+            if (!IsStreamOnly(stableId)) return;
             _stoppedByUser.Add(stableId);
             CloseCamera(stableId);
         }
@@ -419,8 +425,10 @@ namespace JustReadTheInstructions
         public bool IsStreamOnly(MuMechModuleHullCamera hullCamera)
         {
             if (hullCamera == null) return false;
-            return _streamOnlyRenderers.Contains(HullCameraRenderer.GetStableId(hullCamera));
+            return IsStreamOnly(HullCameraRenderer.GetStableId(hullCamera));
         }
+
+        private bool IsStreamOnly(int stableId) => _streamedCameras.Contains(stableId) && !_windows.ContainsKey(stableId);
 
         public int GetOpenCameraCount() => _renderers.Count;
 
@@ -434,6 +442,12 @@ namespace JustReadTheInstructions
             view = renderer.ViewTransform;
             vessel = renderer.Vessel;
             return view != null;
+        }
+
+        public void ApplyFovLimits()
+        {
+            foreach (var renderer in _renderers.Values)
+                renderer.ApplyFovLimits();
         }
 
         public void UpdateAllCameraVisualEffects()

@@ -15,6 +15,12 @@ Look inside KSP's folder:
 
 The web UI, live feeds, layouts, pan and tracking, sound and the Hullcam filters (night vision and the others) all work out of the box. Only [recording](recording.md) needs the steps below.
 
+## Opening JRTI's window
+
+Press `Ctrl` + `Alt` + `Y` in flight, or click JRTI's toolbar button. **Settings** in that window opens the settings.
+
+Do not use the `Ctrl` + `Alt` + `F7` style shortcuts from the rest of these pages. Most Linux systems take them to switch to a text console. If that happened, `Ctrl` + `Alt` + `F1`, `F2` or `F7` usually brings the desktop back.
+
 ## Native Linux
 
 Install ffmpeg from your distribution's package manager:
@@ -41,7 +47,7 @@ Windows' encoder (Media Foundation) does not exist under Proton, so JRTI records
 
 ## Check it worked
 
-Open JRTI's settings window in the game (`Ctrl` + `Alt` + `F8`). It lists the encoders it found, for example `av1_vaapi, h264_vaapi (ffmpeg)`. Then open **Settings** in the web UI and pick a **Video codec**: only codecs that work on your machine are listed.
+Open JRTI's settings window in the game (`Ctrl` + `Alt` + `Y`, then **Settings**). It lists the encoders it found, for example `av1_vaapi, h264_vaapi (ffmpeg)`. Then open **Settings** in the web UI and pick a **Video codec**: only codecs that work on your machine are listed.
 
 If nothing is found, **Record** stays off and the settings window says why. Under Proton without ffmpeg it tells you to put a Linux build in the `PluginData/ffmpeg/` folder.
 

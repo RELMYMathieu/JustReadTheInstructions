@@ -25,7 +25,7 @@ namespace JustReadTheInstructions
             = new ConcurrentDictionary<int, CameraStreamState>();
 
         private const int PortCheckTimeoutMs = 3000;
-        private const string PortFixHint = "Pick another Port in JRTI settings (Ctrl+Alt+F8), then restart the game.";
+        private static string PortFixHint => $"Pick another Port in JRTI settings{Hotkeys.SettingsHint}, then restart the game.";
 
         private enum PortCheckResult { ThisServer, OtherProgram, NoAnswer }
 
@@ -125,6 +125,9 @@ namespace JustReadTheInstructions
 
         public bool IsStreaming(int cameraId)
             => _states.TryGetValue(cameraId, out var s) && s.MjpegClientCount > 0;
+
+        public bool IsStreamingOrRecording(int cameraId)
+            => IsStreaming(cameraId) || (_states.TryGetValue(cameraId, out var s) && s.Recorder != null);
 
         public bool TryGetCaptureOverdue(int cameraId, float now, out float overdue)
         {

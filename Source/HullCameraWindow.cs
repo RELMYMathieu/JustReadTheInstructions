@@ -258,19 +258,12 @@ namespace JustReadTheInstructions
             );
             controlY += 22;
 
-            float fov = Mathf.Max(_renderer.GetFOV(), HullCameraRenderer.FovLimitMin);
-            float logFov = GUI.VerticalSlider(
-                new Rect(controlX + 20, controlY, 20, 100),
-                Mathf.Log(fov),
-                Mathf.Log(HullCameraRenderer.FovLimitMax),
-                Mathf.Log(HullCameraRenderer.FovLimitMin)
-            );
-
-            if (Math.Abs(logFov - Mathf.Log(fov)) > 0.005f)
-            {
-                fov = Mathf.Exp(logFov);
-                _renderer.SetUserFieldOfView(fov);
-            }
+            float fov = Mathf.Max(_renderer.GetFOV(), FovRange.Narrowest);
+            var range = _renderer.AllowedFov;
+            if (range.IsFixed)
+                GUI.Label(new Rect(controlX, controlY, ControlsWidth, 100), "Fixed", _titleStyle);
+            else
+                fov = DrawFovSlider(new Rect(controlX + 20, controlY, 20, 100), fov, range);
 
             bool tooWide = _maxFOV > 0f && fov > _maxFOV + 0.5f;
             if (tooWide) GUI.color = new Color(1f, 0.65f, 0f);
@@ -292,6 +285,15 @@ namespace JustReadTheInstructions
             {
                 GUIUtility.systemCopyBuffer = $"http://localhost:{JRTISettings.StreamPort}/camera/{_renderer.InstanceId}/stream";
             }
+        }
+
+        private float DrawFovSlider(Rect rect, float fov, FovRange range)
+        {
+            float logFov = GUI.VerticalSlider(rect, Mathf.Log(fov), Mathf.Log(range.Max), Mathf.Log(range.Min));
+            if (Math.Abs(logFov - Mathf.Log(fov)) <= 0.005f) return fov;
+
+            _renderer.SetUserFieldOfView(Mathf.Exp(logFov));
+            return _renderer.GetFOV();
         }
 
         private void HandleResize()

@@ -56,12 +56,8 @@ namespace JustReadTheInstructions
 
         void Update()
         {
-            if ((Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) &&
-                (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)) &&
-                Input.GetKeyDown(KeyCode.F7))
-            {
+            if (Hotkeys.MainWindowPressed)
                 _isVisible = !_isVisible;
-            }
 
             if (_isVisible && Time.unscaledTime - _lastCameraRefresh > CameraListRefreshInterval)
             {
@@ -77,7 +73,7 @@ namespace JustReadTheInstructions
             if (!_stylesInitialized)
                 InitStyles();
 
-            _windowRect = GUILayout.Window(WindowId, _windowRect, DrawWindow, "Just Read The Instructions  (Ctrl+Alt+F7)", GUILayout.Width(WindowWidth));
+            _windowRect = GUILayout.Window(WindowId, _windowRect, DrawWindow, "Just Read The Instructions" + Hotkeys.MainWindowHint, GUILayout.Width(WindowWidth));
             ClampToScreen();
         }
 

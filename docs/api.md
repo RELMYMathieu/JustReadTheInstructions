@@ -36,7 +36,8 @@ Each camera in `/cameras` carries its own addresses: `videoUrl` (the MJPEG strea
 
 ### Good to know
 
-* **Changing settings** answers with all the settings after the change. Values out of range are clamped (a brightness of 5 comes back as 1) and unknown fields are ignored, so read the answer to see what was applied. A field of view change shows from the next frame on.
+* **Changing settings** answers with all the settings after the change. Values out of range are clamped (a brightness of 5 comes back as 1) and unknown fields are ignored, so read the answer to see what was applied. A field of view change shows from the next frame on, so the answer still has the old `fov`.
+* **Zoom limits** are in the camera settings. `fovLimitMin` and `fovLimitMax` are what the game accepts right now, and they are equal when the camera cannot zoom. `fovMin` and `fovMax` are the part's own limits. `fovUnlocked` is `true` when the player ticked **Unlock camera zoom** in the game, which is the only place to change it.
 * **Stopping a recording** (`POST /api/v1/camera/<id>/recording/stop`, or `/discard` to delete it) answers with the file name and frame counts, or `null` when nothing was recording. The file is finished a moment later and then shows in `/recordings` with its size.
 * **Saved layouts** in `/layouts` are sorted by name, ignoring case. The web UI's `Shift` + `1` to `9` use this order, so a new layout can shift the numbers of the ones after it.
 * **Events** from `/events` come in two kinds: `program`, with what is on air (sent once when you connect and on every change), and `layout`, with the `name` of a layout that was saved or deleted. A comment line every 15 seconds keeps the connection open.

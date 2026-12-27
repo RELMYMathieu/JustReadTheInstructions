@@ -24,7 +24,7 @@ Kerbal Space Program/
 ## First run
 
 1. Start KSP and fly a craft with a Hullcam VDS camera.
-2. Press `Ctrl` + `Alt` + `F7` to open JRTI's window and see the camera list.
+2. Press `Ctrl` + `Alt` + `F7` (`Ctrl` + `Alt` + `Y` on Linux) to open JRTI's window and see the camera list.
 3. Open `http://localhost:8080/` in a browser. The page works offline: it loads nothing from the internet.
 
 To open it from another device, such as a phone or the computer running OBS, use the network address shown at the bottom of the web UI, for example `http://192.168.1.10:8080/`. If the port is already used by another program, see [Troubleshooting](troubleshooting.md#the-web-ui-does-not-open).

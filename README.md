@@ -53,7 +53,7 @@ Requires **Kerbal Space Program** `1.12.x` and **[HullcamVDS-Continued](https://
 
 ## Use
 
-Fly a craft with a Hullcam VDS camera, then open `http://localhost:8080/` in a browser. `Ctrl` + `Alt` + `F7` opens JRTI's window inside the game, and `Ctrl` + `Alt` + `F8` its settings.
+Fly a craft with a Hullcam VDS camera, then open `http://localhost:8080/` in a browser. `Ctrl` + `Alt` + `F7` (`Ctrl` + `Alt` + `Y` on Linux) opens JRTI's window inside the game, and `Ctrl` + `Alt` + `F8` its settings.
 
 Everything else, from OBS setups to recording on Linux and Proton, is in the [documentation](https://relmymathieu.github.io/JustReadTheInstructions/).
 

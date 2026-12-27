@@ -30,9 +30,6 @@ namespace JustReadTheInstructions
 
         public const string TargetTexturePrefix = "JRTI_Target_";
 
-        public const float FovLimitMin = 0.25f;
-        public const float FovLimitMax = 120f;
-
         private const int NearCameraIndex = 0;
         private const int FarPqsCameraIndex = 1;
         private const int ScaledCameraIndex = 2;
@@ -596,6 +593,10 @@ namespace JustReadTheInstructions
         public float GetMinFOV() => _hullCamera?.cameraFoVMin ?? 0f;
         public float GetMaxFOV() => _hullCamera?.cameraFoVMax ?? 0f;
 
+        internal FovRange AllowedFov => FovRange.Of(GetMinFOV(), GetMaxFOV(), JRTISettings.UnlockFov);
+
+        internal void ApplyFovLimits() => SetFieldOfView(AllowedFov.Clamp(GetFOV()));
+
         public void SetFieldOfView(float fov)
         {
             if (_hullCamera != null)
@@ -629,15 +630,15 @@ namespace JustReadTheInstructions
 
         public void SetUserFieldOfView(float fov)
         {
-            fov = Mathf.Clamp(fov, FovLimitMin, FovLimitMax);
+            fov = AllowedFov.Clamp(fov);
             SetFieldOfView(fov);
             if (_track != CameraTrack.Off && _trackDistance > 0f)
                 _framingDegreeMetres = fov * _trackDistance;
         }
 
-        private float CurrentFov => Mathf.Max(GetFOV(), FovLimitMin);
+        private float CurrentFov => Mathf.Max(GetFOV(), FovRange.Narrowest);
 
-        private float WidestFov => GetMaxFOV() > 0f ? GetMaxFOV() : FovLimitMax;
+        private float WidestFov => GetMaxFOV() > 0f ? GetMaxFOV() : FovRange.Widest;
 
         private void FollowTrack(CameraTrack track, float deltaTime)
         {
@@ -654,7 +655,7 @@ namespace JustReadTheInstructions
 
             _pan.AimAt(target.Value);
             _trackDistance = Mathf.Max(Vector3.Distance(lens.position, target.Value), 1f);
-            float fov = Mathf.Clamp(_framingDegreeMetres / _trackDistance, FovLimitMin, WidestFov);
+            float fov = Mathf.Clamp(_framingDegreeMetres / _trackDistance, AllowedFov.Min, WidestFov);
             float blend = 1f - Mathf.Exp(-AutoZoomSharpness * deltaTime);
             SetFieldOfView(Mathf.Exp(Mathf.Lerp(Mathf.Log(CurrentFov), Mathf.Log(fov), blend)));
         }

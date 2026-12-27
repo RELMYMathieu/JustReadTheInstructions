@@ -4,13 +4,15 @@
 
 | Shortcut (in flight) | Opens |
 | --- | --- |
-| `Ctrl` + `Alt` + `F7` | JRTI's main window (camera list, open, stream) |
+| `Ctrl` + `Alt` + `F7` or `Y` | JRTI's main window (camera list, open, stream) |
 | `Ctrl` + `Alt` + `F8` or `F9` | Settings and integrations |
 | `Ctrl` + `Alt` + `F6` | Performance overlay |
 
+On Linux, `Ctrl` + `Alt` + a function key leaves the desktop for a text console. Use `Ctrl` + `Alt` + `Y` there, then the **Settings** button in that window. The performance overlay has a button under **Diagnostics** in the settings.
+
 ## Settings window
 
-Open it in flight with `Ctrl` + `Alt` + `F8` or `F9`. Everything is saved when you change it.
+Open it in flight with `Ctrl` + `Alt` + `F8` or `F9`, or with **Settings** in JRTI's main window. Everything is saved when you change it.
 
 ### Stream / Capture
 
@@ -30,6 +32,7 @@ Open it in flight with `Ctrl` + `Alt` + `F8` or `F9`. Everything is saved when y
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| Unlock camera zoom | Off | Cameras zoom as far as their part allows in Hullcam. Turn on to zoom every camera from 0.25° to 120°, including parts with a fixed view. Applies at once, in the game, the web UI and the API |
 | Render overlay with telemetry on docking cameras | On | Shows docking telemetry on docking cameras |
 | Fixed preview aspect ratio | On | Keeps the camera window's preview square |
 | Camera windows open minimized by default | Off | Double-click a preview to toggle it per window |
