@@ -39,7 +39,6 @@ namespace JustReadTheInstructions
 
         private JRTIPerfLog _log;
         private bool _overlayVisible;
-        private bool _lastHotkeyState;
         private Rect _windowRect;
         private string[] _overlayLines = new string[0];
         private string[][] _overlayRows = new string[0][];
@@ -63,13 +62,7 @@ namespace JustReadTheInstructions
 
         void Update()
         {
-            bool hotkey =
-                (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) &&
-                (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)) &&
-                Input.GetKey(KeyCode.F6);
-
-            if (hotkey && !_lastHotkeyState) ToggleOverlay();
-            _lastHotkeyState = hotkey;
+            if (Hotkeys.OverlayPressed) ToggleOverlay();
 
             GpuPerf.Wanted = _overlayVisible || _log != null || RemoteViewerActive;
         }
@@ -85,7 +78,7 @@ namespace JustReadTheInstructions
         {
             if (!_overlayVisible) return;
             if (_labelStyle == null) InitStyles();
-            _windowRect = GUILayout.Window(WindowId, _windowRect, DrawOverlay, "JRTI Performance  (Ctrl+Alt+F6)");
+            _windowRect = GUILayout.Window(WindowId, _windowRect, DrawOverlay, "JRTI Performance" + Hotkeys.OverlayHint);
         }
 
         public void ToggleOverlay()

@@ -10,7 +10,7 @@
 2. Fly a craft that has a Hullcam VDS camera.
 3. Open `http://localhost:8080/` in a browser, on the KSP computer or any device on your network.
 
-Press `Ctrl` + `Alt` + `F7` in flight for JRTI's window inside the game.
+Press `Ctrl` + `Alt` + `F7` (`Ctrl` + `Alt` + `Y` on Linux) in flight for JRTI's window inside the game.
 
 ## What it does
 

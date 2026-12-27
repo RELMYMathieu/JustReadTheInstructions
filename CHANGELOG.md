@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > **Versioning note:** versions use the four-part `MAJOR.MINOR.PATCH.BUILD` form that KSP/Unity DLLs expect. The first three parts follow SemVer; the fourth part (`BUILD`) is repurposed here to mark pre-release / beta iterations of an upcoming version.
 
+## Unreleased
+
+### Added
+
+- Linux shortcut (Ctrl+Alt+Y) - opens JRTI's window without switching to a text console
+
+### Changed
+
+- Camera zoom (Settings, Stream / Capture) - cameras now zoom only as far as their part allows in Hullcam, and parts with a fixed view do not zoom. Turn on Unlock camera zoom to go past the limits as before
+
+### Fixed
+
+- Closing a camera window - no longer leaves the camera streaming on its own
+
+
 ## v3.4.1 - 2026-11-28
 
 ### Fixed

@@ -973,16 +973,24 @@
             "type": "number"
           },
           "fovMin": {
+            "description": "Narrowest field of view set by the camera part",
             "type": "number"
           },
           "fovMax": {
+            "description": "Widest field of view set by the camera part",
             "type": "number"
           },
           "fovLimitMin": {
+            "description": "Narrowest field of view the game accepts now. Equal to fovLimitMax when the camera cannot zoom",
             "type": "number"
           },
           "fovLimitMax": {
+            "description": "Widest field of view the game accepts now",
             "type": "number"
+          },
+          "fovUnlocked": {
+            "description": "True when the player unlocked camera zoom in the game's settings, so fovLimitMin and fovLimitMax go past fovMin and fovMax",
+            "type": "boolean"
           },
           "pan": {
             "$ref": "#/components/schemas/Pan"

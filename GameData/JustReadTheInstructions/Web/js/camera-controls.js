@@ -9,6 +9,8 @@ const SOUND_TOGGLES = ['autoGain', 'mastering'];
 let panel = null;
 let partFov = null;
 
+export const isFovFixed = (settings) => settings.fovLimitMax <= settings.fovLimitMin;
+
 const widerThanPart = (v) => partFov != null && +v > partFov.max + 0.5;
 
 export function formatFov(fov) {
@@ -148,11 +150,17 @@ async function loadSettings(cameraId, controls, sound, sent) {
         if (s.fov != null && controls.fov?.slider) {
             const c = controls.fov;
             partFov = { min: s.fovMin, max: s.fovMax };
-            c.slider.min = Math.log(s.fovLimitMin ?? s.fovMin);
-            c.slider.max = Math.log(s.fovLimitMax ?? s.fovMax);
+            c.slider.min = Math.log(s.fovLimitMin);
+            c.slider.max = Math.log(s.fovLimitMax);
             c.slider.step = 'any';
-            c.note.textContent = `This camera part opens up to ${Math.round(s.fovMax)}°. Wider than that, the picture looks stretched.`;
+            c.fixed = isFovFixed(s);
+            c.slider.disabled = c.fixed;
+            c.note.textContent = c.fixed
+                ? 'This camera part cannot zoom. To zoom anyway, turn on Unlock camera zoom in JRTI\'s settings in the game.'
+                : `This camera part opens up to ${Math.round(s.fovMax)}°. Wider than that, the picture looks stretched.`;
+            document.getElementById('fov-keys-hint').hidden = c.fixed;
             const fovReset = document.querySelector('[data-reset="fov"]');
+            fovReset.disabled = c.fixed;
             fovReset.dataset.default ??= s.fov;
             setSlider(c, s.fov);
             if (fovRow) fovRow.hidden = false;
@@ -182,7 +190,7 @@ function showValue(ctrl, value) {
     const warned = ctrl.warn?.(value) === true;
     ctrl.display.textContent = ctrl.fmt(value);
     ctrl.display.classList.toggle('ctrl-warn', warned);
-    if (ctrl.note) ctrl.note.hidden = !warned;
+    if (ctrl.note) ctrl.note.hidden = !warned && !ctrl.fixed;
 }
 
 function readValues(controls, sound) {

@@ -13,8 +13,6 @@ namespace JustReadTheInstructions
             System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
 
         private bool _isVisible;
-        private bool _lastHotkey8State;
-        private bool _lastHotkey9State;
         private Rect _windowRect = new Rect(200, 80, 460, 580);
         private Vector2 _scrollPosition;
         private const int WindowId = 1902;
@@ -30,6 +28,7 @@ namespace JustReadTheInstructions
         private bool _enableStreamServer;
         private string _streamPort;
 
+        private bool _unlockFov;
         private bool _enableDockingOverlay;
         private bool _fixedPreviewAspectRatio;
         private bool _minimalUI;
@@ -127,21 +126,7 @@ namespace JustReadTheInstructions
 
         void Update()
         {
-            bool hotkey8 =
-                (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) &&
-                (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)) &&
-                Input.GetKey(KeyCode.F8);
-
-            if (hotkey8 && !_lastHotkey8State) Toggle();
-            _lastHotkey8State = hotkey8;
-
-            bool hotkey9 =
-                (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) &&
-                (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)) &&
-                Input.GetKey(KeyCode.F9);
-
-            if (hotkey9 && !_lastHotkey9State) Toggle();
-            _lastHotkey9State = hotkey9;
+            if (Hotkeys.SettingsPressed) Toggle();
         }
 
         void OnGUI()
@@ -151,7 +136,7 @@ namespace JustReadTheInstructions
             if (!_stylesInitialized)
                 InitStyles();
 
-            _windowRect = GUILayout.Window(WindowId, _windowRect, DrawWindow, "JRTI - Settings & Integrations  (Ctrl+Alt+F8/F9)");
+            _windowRect = GUILayout.Window(WindowId, _windowRect, DrawWindow, "JRTI - Settings & Integrations" + Hotkeys.SettingsHint);
             ClampToScreen();
         }
 
@@ -285,6 +270,9 @@ namespace JustReadTheInstructions
             GUILayout.Label(VideoEncoders.IsAvailable ? VideoEncoders.Status : "⚠ " + VideoEncoders.Status,
                 VideoEncoders.IsAvailable ? _descriptionStyle : _warningStyle);
             GUILayout.Space(6);
+            DrawToggle(ref _unlockFov, "Unlock camera zoom");
+            GUILayout.Label("Zoom past the limits set by each camera part, from 0.25° to 120°. Off, cameras zoom only as far as they do in Hullcam, and parts with a fixed view do not zoom.", _descriptionStyle);
+            GUILayout.Space(4);
             DrawToggle(ref _enableDockingOverlay, "Render overlay with telemetry on docking cameras");
             GUILayout.Space(2);
             DrawToggle(ref _fixedPreviewAspectRatio, "Fixed preview aspect ratio (square preview window)");
@@ -402,7 +390,7 @@ namespace JustReadTheInstructions
             if (JRTIPerfMonitor.Instance != null)
             {
                 GUILayout.Space(4);
-                if (GUILayout.Button("Performance Overlay  (Ctrl+Alt+F6)", _buttonStyle))
+                if (GUILayout.Button("Performance Overlay" + Hotkeys.OverlayHint, _buttonStyle))
                     JRTIPerfMonitor.Instance.ToggleOverlay();
             }
 
@@ -526,6 +514,7 @@ namespace JustReadTheInstructions
             JRTISettings.SpreadCaptures = _spreadCaptures;
             JRTISettings.RequireControlKey = _requireControlKey;
             JRTISettings.EnableStreamServer = _enableStreamServer;
+            JRTISettings.UnlockFov = _unlockFov;
             JRTISettings.EnableDockingOverlay = _enableDockingOverlay;
             JRTISettings.FixedPreviewAspectRatio = _fixedPreviewAspectRatio;
             JRTISettings.MinimalUI = _minimalUI;
@@ -536,6 +525,7 @@ namespace JustReadTheInstructions
                 JRTISettings.MaxOpenCameras = (uint)Mathf.Clamp((int)maxCams, 1, 64);
 
             JRTISettings.Save();
+            HullCameraManager.Instance?.ApplyFovLimits();
             SyncFromSettings();
         }
 
@@ -547,6 +537,7 @@ namespace JustReadTheInstructions
             _spreadCaptures = JRTISettings.SpreadCaptures;
             _requireControlKey = JRTISettings.RequireControlKey;
             _enableStreamServer = JRTISettings.EnableStreamServer;
+            _unlockFov = JRTISettings.UnlockFov;
             _enableDockingOverlay = JRTISettings.EnableDockingOverlay;
             _fixedPreviewAspectRatio = JRTISettings.FixedPreviewAspectRatio;
             _minimalUI = JRTISettings.MinimalUI;

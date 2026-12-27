@@ -10,7 +10,13 @@ http://localhost:8080/camera/<id>/stream
 
 **Adjust** in the viewer sets brightness, contrast, gamma and field of view. These are applied on the game side, so every viewer, stream and recording shows the same image.
 
-Every camera can zoom in to 0.25° from the viewer's field of view slider, or by holding `+` and `-`.
+Zoom from the viewer's field of view slider, or by holding `+` and `-`. A camera zooms as far as its part allows in Hullcam, and a part with a fixed view does not zoom.
+
+To go past those limits on every camera, from 0.25° to 120°, tick **Unlock camera zoom** in JRTI's settings window in the game (see [Settings](settings.md#camera-windows-also-under-stream-capture)). Wider than the part allows, the picture looks stretched.
+
+## Closing a camera window
+
+Closing a camera's window in the game turns the camera off, unless you started it with **Stream**, someone is watching its stream, it is recording, or **Auto-stream every camera** is on. It then keeps running without a window, and **Stop** in JRTI's main window ends it.
 
 ## Naming and IDs
 
@@ -36,7 +42,7 @@ Two HullcamVDS cameras have a head that turns, and JRTI can steer it:
 
 On these cameras, **Pan** (`P`) in the camera viewer opens the controls: hold an arrow button or the arrow keys to turn, **Center** to point straight ahead.
 
-**Track** follows the active vessel or your target and zooms with its distance. Zooming while tracking sets how tight it frames. Panning by hand stops tracking. The same Track choices are in the **Pan** menu on each camera card.
+**Track** follows the active vessel or your target and zooms with its distance, within the camera's zoom limits. Zooming while tracking sets how tight it frames. Panning by hand stops tracking. The same Track choices are in the **Pan** menu on each camera card.
 
 The head turns in the game too, so every viewer and recording sees the same shot.
 

@@ -1,5 +1,5 @@
 import { getCameraSettings, setCameraSettings } from './api.js';
-import { formatFov } from './camera-controls.js';
+import { formatFov, isFovFixed } from './camera-controls.js';
 import { TRACKS } from './config.js';
 import { h } from './dom.js';
 import { isTyping, toast } from './ui.js';
@@ -102,6 +102,7 @@ export function initPanControls(cameraId, { onFov } = {}) {
             if (settings.pan) showPan(settings.pan);
             if (settings.fov != null) {
                 fovEl.textContent = formatFov(settings.fov);
+                for (const btn of zoomButtons) btn.disabled = isFovFixed(settings);
                 onFov?.(settings.fov);
             }
         } catch { }

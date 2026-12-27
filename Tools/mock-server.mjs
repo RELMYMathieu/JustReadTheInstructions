@@ -58,7 +58,16 @@ const cameras = new Map([
     [13, { name: 'Kerbal X.Booster Sep' }],
     [14, { name: 'Kerbal X.Docking Port Cam with a rather long name for overflow' }],
 ]);
-for (const [id, cam] of cameras) Object.assign(cam, { id, online: true, streamClients: 0, previewClients: 0, recording: null, settings: { brightness: 0, contrast: 1, gamma: 1, fov: 60, fovMin: 20, fovMax: 90, fovLimitMin: 0.25, fovLimitMax: 120, mic: 'game', soundGain: 0, autoGain: false, mastering: false }, audioClients: 0 });
+for (const [id, cam] of cameras) Object.assign(cam, { id, online: true, streamClients: 0, previewClients: 0, recording: null, settings: { brightness: 0, contrast: 1, gamma: 1, fov: 60, fovMin: 20, fovMax: 90, mic: 'game', soundGain: 0, autoGain: false, mastering: false }, audioClients: 0 });
+Object.assign(cameras.get(12).settings, { fovMin: 60, fovMax: 60 });
+
+const FOV_UNLOCKED = process.env.MOCK_UNLOCK_FOV === '1';
+const fovLimits = ({ fovMin, fovMax }) => (FOV_UNLOCKED ? { fovLimitMin: 0.25, fovLimitMax: 120 } : { fovLimitMin: fovMin, fovLimitMax: fovMax });
+
+function clampFov(settings, fov) {
+    const { fovLimitMin, fovLimitMax } = fovLimits(settings);
+    return clamp(fov, fovLimitMin, fovLimitMax);
+}
 
 const PAN_SLEW_DEG_PER_S = 90;
 const PAN_RATE_DEG_PER_S = 25;
@@ -81,7 +90,7 @@ setInterval(() => {
     const dt = PAN_TICK_MS / 1000;
     for (const cam of cameras.values()) {
         if (Date.now() < (cam.zoomUntil ?? 0) && cam.zoomRate) {
-            cam.settings.fov = clamp(cam.settings.fov * 2 ** (-cam.zoomRate * ZOOM_DOUBLINGS_PER_S * dt), cam.settings.fovLimitMin, cam.settings.fovLimitMax);
+            cam.settings.fov = clampFov(cam.settings, cam.settings.fov * 2 ** (-cam.zoomRate * ZOOM_DOUBLINGS_PER_S * dt));
         }
         const pan = cam.pan;
         if (!pan) continue;
@@ -395,7 +404,8 @@ function compareIgnoringCase(a, b) {
 }
 
 function settingsJson(cam) {
-    return cam.pan ? { ...cam.settings, pan: panJson(cam.pan) } : cam.settings;
+    const settings = { ...cam.settings, ...fovLimits(cam.settings), fovUnlocked: FOV_UNLOCKED };
+    return cam.pan ? { ...settings, pan: panJson(cam.pan) } : settings;
 }
 
 function applySettings(cam, changes) {
@@ -403,6 +413,7 @@ function applySettings(cam, changes) {
         const range = SETTING_RANGES[key];
         cam.settings[key] = range && typeof value === 'number' ? clamp(value, range[0], range[1]) : value;
     }
+    cam.settings.fov = clampFov(cam.settings, cam.settings.fov);
 }
 
 function listRecordings() {

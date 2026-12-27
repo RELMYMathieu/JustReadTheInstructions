@@ -310,8 +310,11 @@ namespace JustReadTheInstructions
                 sb.Append($",\"fov\":{state.Fov.ToString("0.##", ic)}");
                 sb.Append($",\"fovMin\":{state.FovMin.ToString("F1", ic)}");
                 sb.Append($",\"fovMax\":{state.FovMax.ToString("F1", ic)}");
-                sb.Append($",\"fovLimitMin\":{HullCameraRenderer.FovLimitMin.ToString("0.##", ic)}");
-                sb.Append($",\"fovLimitMax\":{HullCameraRenderer.FovLimitMax.ToString("F0", ic)}");
+                bool unlocked = JRTISettings.UnlockFov;
+                var range = FovRange.Of(state.FovMin, state.FovMax, unlocked);
+                sb.Append($",\"fovLimitMin\":{range.Min.ToString("0.##", ic)}");
+                sb.Append($",\"fovLimitMax\":{range.Max.ToString("0.##", ic)}");
+                sb.Append($",\"fovUnlocked\":{(unlocked ? "true" : "false")}");
             }
 
             state.Aim.AppendJson(sb);

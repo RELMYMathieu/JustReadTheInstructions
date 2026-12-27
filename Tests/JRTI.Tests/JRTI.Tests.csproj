@@ -20,6 +20,7 @@
     <Compile Include="..\..\Source\ApiCatalog.cs" Link="Source\ApiCatalog.cs" />
     <Compile Include="..\..\Source\ApiSchema.cs" Link="Source\ApiSchema.cs" />
     <Compile Include="..\..\Source\ApiAccess.cs" Link="Source\ApiAccess.cs" />
+    <Compile Include="..\..\Source\FovRange.cs" Link="Source\FovRange.cs" />
   </ItemGroup>
 
 </Project>

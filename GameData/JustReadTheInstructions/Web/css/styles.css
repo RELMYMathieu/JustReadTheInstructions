@@ -1344,6 +1344,11 @@ kbd {
         background: var(--text);
     }
 
+    .ctrl-slider:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
 .ctrl-select {
     grid-column: 2 / -1;
 }
